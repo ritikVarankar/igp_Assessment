@@ -1,0 +1,133 @@
+<div class="container mt-4">
+
+  <h2 class="text-center mb-4">Task Manager</h2>
+
+  <!-- ADD / EDIT FORM -->
+  <div class="card shadow-sm mb-4">
+    <div class="card-body">
+
+      <form [formGroup]="taskForm" (ngSubmit)="onSubmit()" class="row g-3 align-items-end">
+
+        <!-- TITLE -->
+        <div class="col-md-5">
+          <label class="form-label">Task Title</label>
+          <input type="text" class="form-control" placeholder="Enter task title" formControlName="title">
+
+          <div class="text-danger small mt-1"
+               *ngIf="f['title'].touched && f['title'].invalid">
+            Title is required
+          </div>
+        </div>
+
+        <!-- STATUS -->
+        <div class="col-md-3">
+          <label class="form-label">Status</label>
+          <select class="form-select" formControlName="status">
+            <option value="pending">Pending</option>
+            <option value="completed">Completed</option>
+          </select>
+        </div>
+
+        <!-- BUTTONS -->
+        <div class="col-md-4 d-flex gap-2">
+          <button type="submit" class="btn btn-primary w-100">
+            {{ isEditMode ? 'Save' : 'Add' }}
+          </button>
+
+          <button *ngIf="isEditMode"
+                  type="button"
+                  class="btn btn-secondary w-100"
+                  (click)="cancelEdit()">
+            Cancel
+          </button>
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+
+  <!-- FILTER -->
+  <div class="card shadow-sm mb-3">
+    <div class="card-body">
+      <form [formGroup]="filterForm" class="row g-3">
+
+        <!-- SEARCH -->
+        <div class="col-md-6">
+          <input type="text"
+                 class="form-control"
+                 placeholder="Search task title"
+                 formControlName="search">
+        </div>
+
+        <!-- FILTER STATUS -->
+        <div class="col-md-3">
+          <select class="form-select" formControlName="status">
+            <option value="all">All</option>
+            <option value="completed">Completed</option>
+            <option value="pending">Pending</option>
+          </select>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  <!-- LOADING -->
+  <div *ngIf="loading" class="alert alert-info text-center">
+    Loading tasks...
+  </div>
+
+  <!-- EMPTY STATE -->
+  <div *ngIf="!loading && filteredTasks.length === 0"
+       class="alert alert-warning text-center">
+    No data found
+  </div>
+
+  <!-- TABLE -->
+  <div class="card shadow-sm" *ngIf="!loading && filteredTasks.length > 0">
+    <div class="card-body p-0">
+
+      <div class="table-responsive">
+        <table class="table table-hover table-bordered mb-0">
+
+          <thead class="table-dark">
+            <tr>
+              <th>Title</th>
+              <th>Status</th>
+              <th style="width: 160px;">Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let task of filteredTasks">
+              <td>{{ task.title }}</td>
+
+              <td>
+                <span class="badge"
+                      [ngClass]="task.completed ? 'bg-success' : 'bg-warning text-dark'">
+                  {{ task.completed ? 'Completed' : 'Pending' }}
+                </span>
+              </td>
+
+              <td>
+                <button class="btn btn-sm btn-primary me-2"
+                        (click)="editTask(task)">
+                  Edit
+                </button>
+
+                <button class="btn btn-sm btn-danger"
+                        (click)="deleteTask(task.id)">
+                  Delete
+                </button>
+              </td>
+            </tr>
+          </tbody>
+
+        </table>
+      </div>
+
+    </div>
+  </div>
+
+</div>
